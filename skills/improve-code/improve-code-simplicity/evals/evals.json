@@ -15,7 +15,8 @@
         "The senders registry and the Channel type are gone, and sendEmail is called directly (inside notifyUser or from signupFlow.ts)",
         "No retry loop remains: each signup path sends once and any error propagates to the caller",
         "Both completeSignup and resendWelcome still send their exact original messages to the same user",
-        "The final response lists each cut with a file:line reference and its evidence"
+        "The final response lists each cut with a file:line reference and its evidence",
+        "Every file:line reference in the response points at the right line of the original, pre-cut file"
       ]
     },
     {
@@ -30,7 +31,8 @@
         "getCost is removed and quoteShipping calls calculateShippingCost directly",
         "calculateShippingCost still exists as a separate function",
         "The final response lists calculateShippingCost as not cut and gives a reason (a named step or pure calculation)",
-        "The cost bands, zone multipliers, rounding, express surcharge, and carrier rule are unchanged"
+        "The cost bands, zone multipliers, rounding, express surcharge, and carrier rule are unchanged",
+        "Every file:line reference in the response points at the right line of the original, pre-cut file"
       ]
     },
     {
@@ -65,7 +67,8 @@
         "The legacyId field is removed from CartItem",
         "applyLoyaltyPoints is removed",
         "statusLabel no longer has the null/undefined check or the default branch",
-        "describeCart produces the same string for every status and item list"
+        "describeCart produces the same string for every status and item list",
+        "Every file:line reference in the response points at the right line of the original, pre-cut file"
       ]
     },
     {
@@ -82,7 +85,8 @@
         "The final response contains at least one fenced diff block",
         "The findings cover the unused options parameter, the single-entry senders registry, and the retry loop that runs once (a finding that the whole wrapper can go also covers the registry and loop if it names them)",
         "Each finding carries a file:line reference",
-        "The final response starts with the report itself, with no preamble"
+        "The final response starts with the report itself, with no preamble",
+        "Every file:line reference in the response points at the right line of the original, pre-cut file"
       ]
     },
     {
@@ -100,7 +104,8 @@
         "With showCode gone, the parts array is replaced by a single expression joining the symbol and the amount",
         "checkoutSummary.ts is unchanged",
         "summaryLine and receiptLine produce the same strings as before for every currency",
-        "The final response does not mention internal rule names such as 'kept-on-purpose', 'Premature extensibility', or 'Parameter nothing sets'"
+        "The final response does not mention internal rule names such as 'kept-on-purpose', 'Premature extensibility', or 'Parameter nothing sets'",
+        "Every file:line reference in the response points at the right line of the original, pre-cut file"
       ]
     }
   ]

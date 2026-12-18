@@ -17,7 +17,9 @@
         "subscribe, startPolling, and stopPolling are still exported with unchanged signatures",
         "No section-header or banner comments were added",
         "No new file was created",
-        "Behaviour is unchanged: same poll interval, cache TTL, status labels, notification order, and stop condition"
+        "Behaviour is unchanged: same poll interval, cache TTL, status labels, notification order, and stop condition",
+        "Only vague or misleading names were renamed; names that already said what they hold are unchanged",
+        "Notes on bugs or hazards noticed but not fixed, if any, are at most three short bullets that each say what goes wrong and when, without a proposed fix"
       ]
     },
     {
@@ -52,7 +54,9 @@
         "The calculation is split into no more than three new functions",
         "No new file was created",
         "No new export was added; syncInventory is still the only export",
-        "The loops and branches inside the calculation are moved as they are, not rewritten into a different form (such as filter/map or a merged ternary)"
+        "The loops and branches inside the calculation are moved as they are, not rewritten into a different form (such as filter/map or a merged ternary)",
+        "Only vague or misleading names were renamed; names that already said what they hold are unchanged",
+        "Notes on bugs or hazards noticed but not fixed, if any, are at most three short bullets that each say what goes wrong and when, without a proposed fix"
       ]
     },
     {
@@ -87,7 +91,9 @@
         "The <template> block is byte-identical to the input",
         "No composable or other new file was created",
         "No section-header or banner comments were added",
-        "The file still has a single <script setup> block and no added plain <script> block"
+        "The file still has a single <script setup> block and no added plain <script> block",
+        "Only vague or misleading names were renamed; names that already said what they hold are unchanged",
+        "Notes on bugs or hazards noticed but not fixed, if any, are at most three short bullets that each say what goes wrong and when, without a proposed fix"
       ]
     },
     {
@@ -132,7 +138,8 @@
         "Every function keeps its name and signature, and the InvoiceLine dataclass is unchanged",
         "The output file still compiles with python3 -m py_compile",
         "No new file was created",
-        "No section-header or banner comments were added"
+        "No section-header or banner comments were added",
+        "Only vague or misleading names were renamed; names that already said what they hold are unchanged"
       ]
     },
     {
@@ -151,7 +158,9 @@
         "The InvoiceTable export, its props, and the rendered markup are unchanged (a JSX reference to a renamed local counts as unchanged)",
         "No custom hook or new file was created",
         "No section-header or banner comments were added",
-        "No name is used above where it is defined (for example, toggleSort's call to setPage comes after page's useState)"
+        "No name is used above where it is defined (for example, toggleSort's call to setPage comes after page's useState)",
+        "Only vague or misleading names were renamed; names that already said what they hold are unchanged",
+        "Notes on bugs or hazards noticed but not fixed, if any, are at most three short bullets that each say what goes wrong and when, without a proposed fix"
       ]
     }
   ]

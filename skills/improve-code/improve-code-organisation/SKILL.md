@@ -102,7 +102,7 @@ Move code so each concern is contiguous. Apply the agreed renames. Pull tangled 
 
 Move code; don't rewrite it. Turning a loop into `filter`/`map`, merging two branches into one, or adding types along the way may each be fine, but they are a different change with a different review, and they hide the move in the diff. Leave statement bodies as they are apart from the renames you made, and keep the file's own spacing inside a block.
 
-When one concern calls into another (sorting resets the page), put the one being called first, so nothing is used above where it is defined.
+When one concern calls into another (sorting resets the page), declare the shared piece early, above the caller, and keep every handler inside its own concern's block. Declaring one piece of state a little early costs less than splitting a block, and nothing ends up used above where it is defined.
 
 Let the grouping carry the structure. Don't add section-header comments to mark the boundaries: well-grouped code shows its own seams, and structural headers drift the moment code moves. If a concern is hard to follow without a label, that is a sign it should become its own unit (step 4), not get a comment. Keep the comments already in the file, moved with their code.
 
@@ -126,7 +126,7 @@ Behaviour preservation is the whole contract, so prove it. Find the repo's own t
 
 ### 6. Reply briefly
 
-Lead with what changed: the concerns as you grouped them and any functions you pulled out or folded in, in a few lines. Then the renames you made, the proposals that need the user's approval, and what you ran to verify. Leave out any heading with nothing under it, and don't restate the rules you followed or use this skill's own vocabulary; say what you did in the terms of the user's code. A reorganisation of a small file deserves a reply of a few lines. Keeping it short does not mean dropping what matters: if you noticed a bug or hazard while reading, name it in one line and leave it unfixed. Keep those notes to the few that matter most; they support the reorganisation, not replace it.
+Lead with what changed: the concerns as you grouped them and any functions you pulled out or folded in, in a few lines. Then the renames you made, the proposals that need the user's approval, and what you ran to verify. Leave out any heading with nothing under it, and don't restate the rules you followed or use this skill's own vocabulary; say what you did in the terms of the user's code. A reorganisation of a small file deserves a reply of a few lines. Keeping it short does not mean dropping what matters: if you noticed a bug or hazard while reading, name it in a short bullet and leave it unfixed: what goes wrong and when it happens, not how to fix it. Keep those notes to the few that matter most; they support the reorganisation, not replace it.
 
 ## Guard rails
 
