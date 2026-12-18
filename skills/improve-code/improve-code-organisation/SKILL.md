@@ -1,105 +1,130 @@
 ---
 name: improve-code-organisation
-description: Reorganises a Vue 3 script setup component so its code reads by logical concern instead of by option/API type. Use when a component feels hard to follow, has refs/computeds/watchers/handlers for unrelated features interleaved, mixes concerns in one file, or when the user asks to "improve code organisation", "tidy up this component", "clean up the script", "group related logic", or "extract a composable". Reach for this whenever a Vue component's script setup block is long, scattered, or hard to scan — even if the user only vaguely says it "needs a cleanup".
+description: Reorganises code so a human can read it top to bottom and follow what it does, in any language or framework. Groups code by logical concern instead of by declaration kind, separates pure logic from side effects, renames vague names, and pulls out a named step only when it earns its place. Use when a file feels hard to follow, has state, derived values, side effects, and handlers for unrelated features interleaved, mixes concerns in one file, has vague names, or when the user asks to "improve code organisation", "tidy up this file", "tidy up this component", "clean up the script", "group related logic", "separate concerns", "improve naming", "extract a composable", "extract a hook", or "split this module". Reach for this whenever a file, class, or Vue component's script setup block is long, scattered, or hard to scan, even if the user only vaguely says it "needs a cleanup".
 ---
 
-# Improve Code Organisation (Vue 3 Composition API)
+# Improve Code Organisation
 
-Reorganise a Vue 3 `<script setup>` component so the code is grouped by **logical concern**, not scattered by API type. The win is that someone can read top-to-bottom and follow a feature without scrolling between sections.
+Reorganise code so someone who has never seen it can read it top to bottom and understand what it does, without jumping around and without already knowing how it works. Every rule below serves that test.
 
-This skill is **behaviour-preserving**. You are moving and grouping code, optionally lifting a concern into a composable — never changing what the component does. The template, props, emits, and runtime behaviour stay identical.
+This skill is **behaviour-preserving**. You move, group, rename, and occasionally extract code. You never change what it does. Runtime behaviour and the file's public interface stay identical, unless the user approves a change to the interface (see Naming).
 
-## When NOT to extract
+## Framework references
 
-Default to organising **in place**. Extracting into a `use*.ts` composable is only worth it when the logic is genuinely reusable, or a concern is large and self-contained enough that lifting it out makes the component meaningfully easier to read. Creating a new file for one-off logic just adds indirection. **Always ask the user before creating a new composable file** — propose it, explain why, and let them decide.
+Some frameworks have their own rules for order, extraction, and the traps a move can spring. Before you start, check the target against this table and read every matching reference in full. Its rules sit on top of this file and win where they are more specific.
 
-If the component is still Options API (has `export default { data() {...} }`), this skill does not apply. Say so, and suggest migrating it to `<script setup>` first.
+| Target | Reference |
+| --- | --- |
+| Vue 3 single-file component (`.vue`) | `references/vue.md` |
+
+No match: apply the principles below in the idiom of the language and framework you find.
+
+## Principles
+
+### Group by concern
+
+A concern is a thing the code *does*: "date-range filtering", "row selection", "retry and backoff", "parsing the config". It usually owns a mix of state, derived values, side effects, and handlers. Keep all of one concern together, and keep different concerns apart. Do not sort code by declaration kind (all the state, then all the derived values, then all the handlers), because that scatters every feature across the file.
+
+### One reason to change
+
+Read single responsibility as *one reason to change*, not *does one thing*. Code that changes together lives together. Code that changes for different reasons is kept apart. This is the test for where a concern's boundary falls, and for whether two concerns are really one.
+
+### Pure core, effects at the edges
+
+Separate calculation from side effects (I/O, mutation, timers, logging, framework reactivity). A calculation goes in a plain function that takes inputs and returns an output, with no hidden reads of shared state. Effects stay at the edges, small and obvious, and call into the pure code. Pure functions are easier to name, test, and move. Where pure logic sits tangled inside an effect, pull it out into a function in the same file.
+
+### One level of abstraction per function
+
+A function reads either as a summary of named steps or as the detail of one step, not both. When a high-level function drops into low-level detail halfway through, give that detail a name.
+
+### Locality and explicit dependencies
+
+Declare things close to where they are used. Pass inputs explicitly rather than reading shared state from a distance. Keep dependencies between concerns flowing one way. A concern that reaches into another's internals is a seam in the wrong place.
+
+### Don't split too finely
+
+This is the failure to fear most. Pushed too far, the principles above produce a dozen tiny functions, and the reader jumps between all of them to rebuild what one readable block said. That is worse than the tangle it replaced.
+
+A function earns its place only when at least one of these holds:
+
+- Its name is simpler than its body, so the caller reads better without opening it.
+- It isolates a pure calculation from an effect.
+- It is called from more than one place.
+
+Inline it back, or don't extract it, when:
+
+- Its body is one line and its name restates that line.
+- The reader has to open it to understand the caller anyway.
+- It only forwards to another function, or threads parameters through to one.
+- It belongs to a chain where each function calls the next exactly once.
+
+Prefer a few deep functions with small, clear interfaces over many shallow ones.
+
+## Naming
+
+A good name is the cheapest documentation there is. Rename before you comment.
+
+- **Name what it does, not how or when.** `selectRow` over `handleClick`; `activeSubscriptions` over `filteredList`.
+- **Match the shape people expect.** Functions are verbs. Booleans read as questions (`is`, `has`, `can`, `should`). Collections are plural.
+- **Scale length to scope.** A one-letter name is fine in a three-line loop. A module-level name must explain itself to a stranger.
+- **Ban empty words:** `data`, `info`, `item`, `value`, `handle`, `process`, `manager`, `helper`, `util`, `temp`, `obj`. Name the thing the word stands in for.
+- **One word per idea.** Don't call the same operation `fetch` in one place, `load` in another, and `get` in a third. Use the vocabulary the domain and the rest of the repo already use.
+
+Rename internal names freely. A rename of anything outside the file's boundary (an export, a public method, a prop, an emitted event, a route or API field) changes the interface: propose it and ask first.
+
+## When NOT to extract to a new file
+
+Default to organising **in place**. A function in the same file is cheap. A new file (a module, class, hook, or composable) is indirection, and is only worth it when the logic is genuinely reused, or when a concern is large and self-contained enough that lifting it out makes the original meaningfully easier to read. **Always ask the user before creating a new file**: propose it, explain why, and let them decide.
 
 ## Process
 
-### 1. Identify the logical concerns
+### 1. Read and identify the concerns
 
-Read the whole `<script setup>` and the template. Name the distinct features the component handles. A "concern" is a thing the component *does*, e.g. "date-range filtering", "row selection", "modal open/close state", "fetching the activity log". A single concern usually owns some mix of: refs, computeds, watchers, lifecycle hooks, and handler functions.
+Read the whole file, and whatever consumes it closely (a template, the callers of a class). Name the distinct concerns. Note the vague names, the pure logic tangled in effects, and any over-split helpers.
 
-List them back to the user briefly before you start moving code, so you agree on the grouping. Cheap to confirm, expensive to guess wrong.
+List the concerns and proposed renames back to the user briefly before you move code, so you agree on the grouping. Cheap to confirm, expensive to guess wrong.
 
-### 2. Decide ordering within the file
+### 2. Decide the order
 
-Keep a predictable top-to-bottom shape so the file scans well. A reliable order:
+A predictable top-to-bottom shape:
 
 1. Imports
-2. `defineProps` / `defineEmits` / `defineModel`
-3. Injected dependencies, stores, route, query clients (the component's external wiring)
-4. **One block per logical concern** — each block holds *all* of that concern's state, derived values, watchers, and handlers together
+2. The file's declared interface: its inputs, configuration, and public types
+3. External wiring: injected dependencies, clients, stores, context
+4. **One block per concern**, holding *all* of that concern's state, derived values, side effects, and handlers, in that order
 5. Anything genuinely cross-cutting that doesn't belong to a single concern
 
-Within a concern block, a natural reading order is: state → derived (`computed`) → side effects (`watch`, lifecycle) → handlers.
+Pure helpers that don't depend on the file's state can sit at module scope, below the main code or in their concern's neighbourhood, following the repo's convention. Where the language forces an order (declarations before use, a member order a linter enforces), keep within it and group as far as it allows.
 
-### 3. Group the code by concern
+### 3. Group, rename, and separate
 
-Move related code so each concern is contiguous — all of one concern's state, derived values, side effects, and handlers sitting together, in that reading order. Let the grouping itself carry the structure:
+Move code so each concern is contiguous. Apply the agreed renames. Pull tangled pure logic out of effects into named functions. Inline helpers that fail the over-splitting test.
 
-```ts
-const startDate = ref<Date>()
-const endDate = ref<Date>()
-const dateRange = computed(() => ({ start: startDate.value, end: endDate.value }))
-watch(dateRange, () => refetch())
-function clearDates() {
-  startDate.value = undefined
-  endDate.value = undefined
-}
+Let the grouping carry the structure. Don't add section-header comments to mark the boundaries: well-grouped code shows its own seams, and structural headers drift the moment code moves. If a concern is hard to follow without a label, that is a sign it should become its own unit (step 4), not get a comment. Keep the comments already in the file, moved with their code.
 
-const selectedIds = ref<Set<string>>(new Set())
-const hasSelection = computed(() => selectedIds.value.size > 0)
-function toggleRow(id: string) { /* ... */ }
-```
+### 4. Extract to a new file only when it earns it (ask first)
 
-Don't add section-header comments to mark the boundaries. Well-grouped code shows its own seams, and structural headers drift out of date the moment code moves. If a concern is genuinely hard to follow without a label, that's a signal it should become a composable (step 4), not get a comment. Preserve comments that are already in the file — relocate them with their code — but don't introduce new structural ones.
+If a concern is reused or large and self-contained, propose lifting it out, in the unit the framework uses for shared logic. Follow where the repo already keeps such units. Absent a convention:
 
-### 4. Extract a composable only when it earns it (ask first)
+- Co-locate the new file with the one it came from, or put it in the repo's shared directory if it is reused elsewhere.
+- Expose only what the original file actually uses.
+- Preserve types and names, so the move reads as a move.
 
-If a concern is reusable or large/self-contained, propose lifting it into a composable. Follow where the repo already keeps composables; absent a convention:
-
-- File: `useThing.ts`, co-located with the component (or in a shared `composables/` dir if reused across components)
-- Exported function `useThing(...)` returns an object of the refs/computeds/functions the component needs
-- Keep the return shape minimal — only expose what the template or other concerns actually use
-- Preserve types; the composable is plain TypeScript, which is exactly why the Composition API infers well
-
-```ts
-// useDateRangeFilter.ts
-export function useDateRangeFilter(onChange: () => void) {
-  const startDate = ref<Date>()
-  const endDate = ref<Date>()
-  const dateRange = computed(() => ({ start: startDate.value, end: endDate.value }))
-  watch(dateRange, onChange)
-  function clearDates() {
-    startDate.value = undefined
-    endDate.value = undefined
-  }
-  return { startDate, endDate, dateRange, clearDates }
-}
-```
-
-The component then reads as a summary of its concerns:
-
-```ts
-const { startDate, endDate, clearDates } = useDateRangeFilter(refetch)
-const { selectedIds, hasSelection, toggleRow } = useRowSelection()
-```
+The original then reads as a summary of its concerns, one call per concern.
 
 ### 5. Verify nothing changed
 
-Behaviour preservation is the whole contract, so prove it. Find the repo's own typecheck, unit-test, and lint commands (`package.json` scripts, an Nx or Turbo target, the CI config) and run them on the affected project:
+Behaviour preservation is the whole contract, so prove it. Find the repo's own typecheck, unit-test, and lint commands (`package.json` scripts, an Nx or Turbo target, a Makefile, the CI config) and run them on the affected project:
 
-- Typecheck: types still resolve, which catches a missed import or a binding the template relies on.
-- Unit tests for the component: existing tests still pass.
+- Typecheck or compile: names still resolve, which catches a missed import or a rename that didn't reach every use.
+- Unit tests for the file: existing tests still pass.
 - Lint: no new issues. Never suppress a rule to get there.
-- Re-read the template: every binding it uses must still be defined in `<script setup>`.
 
-Report what you ran and the result. If you extracted a composable, mention the new file and why it earned its place.
+Report what you ran and the result, the renames you made, and any new file with why it earned its place.
 
 ## Guard rails
 
-- **Preserve reactivity across a move.** Do not destructure a `reactive()` object or a composable's return in a way that drops reactivity.
-- **Leave server state where it is.** A fetching concern built on a query library (`useQuery` and friends) stays one; do not reshuffle it into ad-hoc refs.
+- **Keep evaluation order where it matters.** Moving a statement that runs at load time, registers something, or reads a value another statement sets can change behaviour. Check before you move it.
+- **Leave framework-managed state in its framework.** State owned by a query library, a store, or a framework primitive stays there; do not reshuffle it into ad-hoc variables.
+- **Rename every use.** Search for each renamed symbol, including strings, templates, and tests, not only what the compiler sees.
 - **Match the file's formatting.** Semicolons, quotes, and line width follow the surrounding code and the repo's formatter.

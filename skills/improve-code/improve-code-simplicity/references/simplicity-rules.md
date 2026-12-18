@@ -34,3 +34,4 @@ These look speculative and are not. Do not cut them:
 - **Accessibility attributes** and semantic markup.
 - **Type annotations and types**, even when inference would do. Removing them is a style change, not a simplification.
 - **Anything a documented repo standard requires**, such as a return type on every exported function.
+- **A named step in the same file**, even with one caller, when its name reads simpler than its body or it isolates a pure calculation from a side effect. The one-caller rule targets new files, layers, and generic machinery, not a function that lets the caller read as a summary. A pass-through with no decision of its own still goes, under Indirection with no decision.

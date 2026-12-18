@@ -42,7 +42,7 @@ into place, so pull later changes with `npx skills@latest update`.
 | Skill | What it does |
 | --- | --- |
 | [improve-code-docs](./skills/improve-code/improve-code-docs/SKILL.md) | Documentation pass over TypeScript, JavaScript, and Vue files: adds missing JSDoc, fixes docs that drifted from the signature, and cuts comments that restate the code. |
-| [improve-code-organisation](./skills/improve-code/improve-code-organisation/SKILL.md) | Reorganises a Vue 3 `<script setup>` component so it reads by logical concern instead of by API type. |
+| [improve-code-organisation](./skills/improve-code/improve-code-organisation/SKILL.md) | Reorganises code in any language so it reads by logical concern, with clear names and pure logic kept apart from side effects. Vue 3 rules live in a reference. |
 | [improve-code-simplicity](./skills/improve-code/improve-code-simplicity/SKILL.md) | Adversarial pass over a change that cuts what nothing present needs: one-caller abstractions, options nobody sets, unreachable branches, premature extensibility. Also the review skill's simplicity pass. |
 | [improve-tests](./skills/improve-code/improve-tests/SKILL.md) | Strengthens existing tests: fixes false confidence and brittleness, adds high-value missing cases at the right level, and verifies the affected targets. |
 
