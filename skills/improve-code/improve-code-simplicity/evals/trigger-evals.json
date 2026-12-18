@@ -1,0 +1,22 @@
+[
+  {"query": "I've finished the notifications feature, simplify it before I commit", "should_trigger": true},
+  {"query": "apply YAGNI to my branch and cut anything we don't need yet", "should_trigger": true},
+  {"query": "is any of this unnecessary? feels over-engineered", "should_trigger": true},
+  {"query": "trim this change down to the least code that does the job", "should_trigger": true},
+  {"query": "there's a strategy pattern with only one strategy in here, can you strip the abstraction out", "should_trigger": true},
+  {"query": "this wrapper and its three options are padding, nobody passes them - simplify", "should_trigger": true},
+  {"query": "I think I reimplemented a debounce we already have in lodash, clean up the change", "should_trigger": true},
+  {"query": "simplify this", "should_trigger": true},
+  {"query": "before I push, check my diff for over-abstraction and remove it", "should_trigger": true},
+  {"query": "cut the dead options and unreachable branches I added in this PR", "should_trigger": true},
+  {"query": "orderPoller.ts is hard to follow, group the related logic together", "should_trigger": false},
+  {"query": "add jsdoc to the functions I changed", "should_trigger": false},
+  {"query": "write tests for the new shipping quote function", "should_trigger": false},
+  {"query": "rename the vague variables in accountUtils.ts", "should_trigger": false},
+  {"query": "explain how the retry loop in notifyUser works", "should_trigger": false},
+  {"query": "add a retries option to notifyUser so callers can configure it", "should_trigger": false},
+  {"query": "fix the failing lint errors on my branch", "should_trigger": false},
+  {"query": "convert this Options API component to script setup", "should_trigger": false},
+  {"query": "upgrade vue to the latest minor version", "should_trigger": false},
+  {"query": "set up prettier and eslint for this new package", "should_trigger": false}
+]

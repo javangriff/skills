@@ -1,0 +1,22 @@
+[
+  {"query": "orderPoller.ts is really hard to follow, can you tidy it up", "should_trigger": true},
+  {"query": "the script setup in BillingForm.vue has refs and watchers for three different features all mixed together, group the related logic", "should_trigger": true},
+  {"query": "this service class does too many things at once, can you separate the concerns", "should_trigger": true},
+  {"query": "the names in accountUtils.ts are awful - data, temp, handle - improve the naming", "should_trigger": true},
+  {"query": "priceSummary.ts is split into a million tiny functions and I can't follow it, clean up the organisation", "should_trigger": true},
+  {"query": "this component needs a cleanup, it's a long scattered mess", "should_trigger": true},
+  {"query": "pull the filtering logic out of this component into a composable", "should_trigger": true},
+  {"query": "reorganise invoice_report.py so it reads top to bottom", "should_trigger": true},
+  {"query": "the pure calculation is buried inside the API call in syncInventory.ts, untangle it", "should_trigger": true},
+  {"query": "improve code organisation in useCheckout.ts", "should_trigger": true},
+  {"query": "simplify this change, apply YAGNI and cut anything we don't need", "should_trigger": false},
+  {"query": "add jsdoc to the exported helpers in dateUtils.ts", "should_trigger": false},
+  {"query": "review my branch before I push", "should_trigger": false},
+  {"query": "write unit tests for priceSummary.ts", "should_trigger": false},
+  {"query": "convert LegacyCounter.vue from the Options API to script setup", "should_trigger": false},
+  {"query": "fix the bug where the poller never stops after an order fails", "should_trigger": false},
+  {"query": "run prettier on the whole repo", "should_trigger": false},
+  {"query": "rename the project folder from apps/billing to apps/invoicing", "should_trigger": false},
+  {"query": "move our utils into a separate npm package", "should_trigger": false},
+  {"query": "why is this computed not updating when the prop changes", "should_trigger": false}
+]

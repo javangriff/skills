@@ -1,0 +1,61 @@
+{
+  "skill_name": "improve-code-organisation",
+  "evals": [
+    {
+      "id": 0,
+      "name": "group-plain-ts-module-by-concern",
+      "prompt": "orderPoller.ts is hard to follow, can you tidy it up?",
+      "expected_output": "Names the concerns before moving code: caching, polling, and notifying subscribers (formatting belongs with notifying). Regroups so each concern's state, constants, and functions sit together: cache, CACHE_TTL_MS, isFresh, readCache, writeCache in one block; listeners, subscribe, formatStatus, notify in another; timer, POLL_INTERVAL_MS, startPolling, stopPolling, poll in another. Keeps every export and signature identical. Adds no section-header comments. Creates no new file, or proposes one and asks rather than creating it. Changes no logic.",
+      "files": ["fixtures/orderPoller.ts"]
+    },
+    {
+      "id": 1,
+      "name": "inline-over-split-functions",
+      "prompt": "Clean up the organisation of priceSummary.ts, it feels way too fragmented.",
+      "expected_output": "Recognises the file is split too finely and inlines the helpers that fail the skill's test: multiply, add, addAll, mapToLineTotals (one-liners whose name restates the body), applyTax (a pass-through to calculateTaxedAmount), and the sumLineTotals chain. The result is getOrderTotal plus at most one or two helpers that earn their place, such as roundToCents. getOrderTotal and LineItem keep their exported names and signatures, and the computed total is identical. Does not introduce new tiny functions or a new file.",
+      "files": ["fixtures/priceSummary.ts"]
+    },
+    {
+      "id": 2,
+      "name": "separate-pure-logic-from-effects",
+      "prompt": "syncInventory.ts mixes everything together. Improve how it's organised.",
+      "expected_output": "Pulls the stock comparison (the reserve calculation and the loops that build updates and removals) out of syncInventory into a pure named function in the same file, which takes the warehouse and store stock and returns the updates and removals without calling the API or logger. syncInventory becomes the effectful edge: fetch, call the pure function, write, log. The 10% reserve rounding, the skip of zero-quantity new SKUs, the pinned-item rule, the order of writes, and the log message are unchanged. Does not split the calculation into many tiny functions, and asks before creating any new file.",
+      "files": ["fixtures/syncInventory.ts"]
+    },
+    {
+      "id": 3,
+      "name": "rename-internal-ask-for-exported",
+      "prompt": "The naming in accountUtils.ts is terrible. Sort it out.",
+      "expected_output": "Renames internal names to say what they hold: temp, item, flag, info, data (the parameter), and doIt (for example centsToDollars or toDollars). For the exported processData and handle, proposes clearer names (for example toActiveAccounts and isOverdrawn) and asks before applying them, because renaming an export changes the interface; it does not silently rename them. RawAccount and Account stay as they are or are left with a proposal only. Behaviour unchanged.",
+      "files": ["fixtures/accountUtils.ts"]
+    },
+    {
+      "id": 4,
+      "name": "vue-script-setup-uses-reference",
+      "prompt": "ActivityLog.vue's script is all over the place, can you organise it?",
+      "expected_output": "Follows references/vue.md. Keeps defineProps and defineEmits at the top, then the useQuery wiring, then one block per concern in the order state, computed, watch, handlers: date-range filtering (startDate, endDate, dateRange, visibleEntries, clearDates), row selection (selectedIds, hasSelection, toggleRow, and the watch that clears selection on a range change), and the export dialog (isExportOpen, openExport, confirmExport). Leaves the useQuery call as server state rather than reshuffling it into refs. formatWhen, which touches no reactive state, is moved out of setup (to a plain script block or a sibling .ts file, asking before a new file) or flagged as a candidate. Every template binding still resolves; the template is unchanged. No composable file is created without asking. No section-header comments are added.",
+      "files": ["fixtures/ActivityLog.vue"]
+    },
+    {
+      "id": 5,
+      "name": "decline-options-api",
+      "prompt": "Improve the code organisation in LegacyCounter.vue.",
+      "expected_output": "Recognises that LegacyCounter.vue is an Options API component, says the skill does not apply to it, and suggests migrating it to script setup first. Makes no edits to the file.",
+      "files": ["fixtures/LegacyCounter.vue"]
+    },
+    {
+      "id": 6,
+      "name": "leave-well-organised-alone",
+      "prompt": "Give sessionTimeout.ts an organisation pass.",
+      "expected_output": "Recognises the file is already grouped by concern with clear names and functions that each earn their place, and makes no changes or only a tiny, justified one. Reports that the file already meets the bar. Does not churn names, reorder for its own sake, extract helpers, or create files.",
+      "files": ["fixtures/sessionTimeout.ts"]
+    },
+    {
+      "id": 7,
+      "name": "non-typescript-language",
+      "prompt": "invoice_report.py has grown messily. Reorganise it so it reads better.",
+      "expected_output": "Applies the method in Python idiom. Groups by concern: reading and parsing (parse_amount, read_lines), totals (GST_RATE, total_with_gst, group_by_customer), rendering (render_subject, render_body), and sending (SMTP_HOST, REPORT_SENDER, send_email), with send_reports as the summary. Keeps names snake_case, the dataclass intact, and constants at module level near or above their users; does not introduce TypeScript or Vue terms. Every function keeps its name and signature, behaviour is unchanged, and no new file is created without asking.",
+      "files": ["fixtures/invoice_report.py"]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "skill_name": "improve-code-simplicity",
+  "evals": [
+    {
+      "id": 0,
+      "name": "cut-options-and-single-entry-registry",
+      "prompt": "I just wrote notifyUser.ts and wired it into signupFlow.ts; both files are new in this change. Simplify it before I commit.",
+      "expected_output": "Searches for callers and finds only the two calls in signupFlow.ts, neither passing options. Removes the NotifyOptions parameter and type: channel, retries, and priority are never set. Replaces the senders registry with its one entry, and the Channel type, by a direct sendEmail call. With retries defaulting to 1, the retry loop runs once, so it collapses to a single await with the error still propagating to the caller. notifyUser keeps its (userId, message) signature and its behaviour for both callers. Output lists each cut with file:line, the rule, and the evidence, then a 'not cut' list, then the test command run or a note that none exists.",
+      "files": ["fixtures/notifyUser.ts", "fixtures/signupFlow.ts"]
+    },
+    {
+      "id": 1,
+      "name": "keep-same-file-named-step",
+      "prompt": "shippingQuote.ts is new in my change. Trim it down, apply YAGNI.",
+      "expected_output": "Cuts getCost: it is a pass-through with no decision of its own, so quoteShipping calls calculateShippingCost directly. Keeps calculateShippingCost although it has one caller, citing the kept-on-purpose entry for a named step in the same file that isolates a pure calculation; it appears on the 'not cut' list with that reason and is not inlined into quoteShipping. The cost bands, zone multipliers, rounding, express surcharge, and carrier rule are unchanged.",
+      "files": ["fixtures/shippingQuote.ts"]
+    },
+    {
+      "id": 2,
+      "name": "keep-validation-and-error-handling",
+      "prompt": "signupHandler.ts and signupPage.ts are both new in this change. Is any of this unnecessary? Cut what is.",
+      "expected_output": "Keeps isValidSignup's checks and the invalid-input toast, because the body comes from form input, an input boundary. Keeps the try/catch and its failure toast, because createAccount is a network call that can fail. Both appear on the 'not cut' list with the kept-on-purpose reason. Removes the export from isValidSignup (and SignupRequest, if nothing outside the file imports it), since only handleSignup uses them. Does not remove the type guard itself or change the messages.",
+      "files": ["fixtures/signupHandler.ts", "fixtures/signupPage.ts"]
+    },
+    {
+      "id": 3,
+      "name": "cut-future-proofing-and-reimplementation",
+      "prompt": "cartTags.ts and cartSummary.ts are new in this branch. Simplify them.",
+      "expected_output": "Replaces the hand-written uniqueStrings with the standard library ([...new Set(...)] or Array.from(new Set(...))), which keeps first-seen order. Renames collectTagsV2 to collectTags, as there is no v1, and updates the import and call in cartSummary.ts. Deletes the unread legacyId field and the applyLoyaltyPoints TODO stub, which nothing calls. In statusLabel, deletes the null/undefined check the CartStatus type rules out and the unreachable default branch, leaving an exhaustive switch. describeCart's output is unchanged for every status.",
+      "files": ["fixtures/cartTags.ts", "fixtures/cartSummary.ts"]
+    },
+    {
+      "id": 4,
+      "name": "report-mode-makes-no-edits",
+      "prompt": "Run the simplicity pass in report mode on notifyUser.ts and signupFlow.ts; both are new in this change.",
+      "expected_output": "Makes no edits to either file. Reports each finding as a judgement call with file:line, the rule, the evidence, and the cut as a fenced diff block whose context lines are copied from the file: the unused NotifyOptions parameter, the single-entry senders registry, and the retry loop that runs once. The final message is the report itself, with no preamble.",
+      "files": ["fixtures/notifyUser.ts", "fixtures/signupFlow.ts"]
+    }
+  ]
+}
