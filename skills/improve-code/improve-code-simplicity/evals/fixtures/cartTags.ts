@@ -12,11 +12,9 @@ export function collectTagsV2(items: CartItem[]): string[] {
 }
 
 function uniqueStrings(values: string[]): string[] {
-  const seen: Record<string, boolean> = {}
   const result: string[] = []
   for (const value of values) {
-    if (!seen[value]) {
-      seen[value] = true
+    if (!result.includes(value)) {
       result.push(value)
     }
   }

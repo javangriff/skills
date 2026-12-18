@@ -70,7 +70,7 @@ A good name is the cheapest documentation there is. Rename before you comment.
 - **Ban empty words:** `data`, `info`, `item`, `value`, `handle`, `process`, `manager`, `helper`, `util`, `temp`, `obj`. Name the thing the word stands in for.
 - **One word per idea.** Don't call the same operation `fetch` in one place, `load` in another, and `get` in a third. Use the vocabulary the domain and the rest of the repo already use.
 
-Rename internal names freely. A rename of anything outside the file's boundary (an export, a public method, a prop, an emitted event, a route or API field) changes the interface: propose it and ask first.
+Rename internal names that are vague or misleading; a name that already says what it holds stays as it is, so the diff carries only renames that earn their review. When the user asked only to reorganise, keep renames to the names that would confuse a reader. A rename of anything another file depends on (an export, a public method, a prop, an emitted event, a route or API field, a name a template uses) changes the interface: propose it and ask first.
 
 ## When NOT to extract to a new file
 
@@ -82,7 +82,7 @@ Default to organising **in place**. A function in the same file is cheap. A new 
 
 Read the whole file, and whatever consumes it closely (a template, the callers of a class). Name the distinct concerns. Note the vague names, the pure logic tangled in effects, and any over-split helpers.
 
-List the concerns and proposed renames back to the user briefly before you move code, so you agree on the grouping. Cheap to confirm, expensive to guess wrong.
+Match how much you confirm to how much could go wrong. When the file is small and the grouping obvious, go ahead and show the grouping in your reply; the user can see it and push back. When the file is large, the concerns are ambiguous, or you plan many renames, list the concerns and renames first and wait for agreement, because regrouping a big file the wrong way is expensive to undo. If no one can answer, take the cautious reading: do the in-place grouping and internal renames, and leave anything that needs approval as a proposal.
 
 ### 2. Decide the order
 
@@ -94,11 +94,15 @@ A predictable top-to-bottom shape:
 4. **One block per concern**, holding *all* of that concern's state, derived values, side effects, and handlers, in that order
 5. Anything genuinely cross-cutting that doesn't belong to a single concern
 
-Pure helpers that don't depend on the file's state can sit at module scope, below the main code or in their concern's neighbourhood, following the repo's convention. Where the language forces an order (declarations before use, a member order a linter enforces), keep within it and group as far as it allows.
+A constant or configuration value used by one concern lives with that concern, at the top of its block, so the reader meets it where it matters. Keep it at the top of the file when several concerns share it, or when the language or repo convention puts constants there. Check the neighbouring files; with nothing to check, follow the language's style guide (Python's PEP 8, for one, puts module constants at the top). Pure helpers that don't depend on the file's state sit with the concern that uses them. Where the language forces an order (declarations before use, a member order a linter enforces), keep within it and group as far as it allows.
 
 ### 3. Group, rename, and separate
 
 Move code so each concern is contiguous. Apply the agreed renames. Pull tangled pure logic out of effects into named functions. Inline helpers that fail the over-splitting test.
+
+Move code; don't rewrite it. Turning a loop into `filter`/`map`, merging two branches into one, or adding types along the way may each be fine, but they are a different change with a different review, and they hide the move in the diff. Leave statement bodies as they are apart from the renames you made, and keep the file's own spacing inside a block.
+
+When one concern calls into another (sorting resets the page), put the one being called first, so nothing is used above where it is defined.
 
 Let the grouping carry the structure. Don't add section-header comments to mark the boundaries: well-grouped code shows its own seams, and structural headers drift the moment code moves. If a concern is hard to follow without a label, that is a sign it should become its own unit (step 4), not get a comment. Keep the comments already in the file, moved with their code.
 
@@ -120,7 +124,9 @@ Behaviour preservation is the whole contract, so prove it. Find the repo's own t
 - Unit tests for the file: existing tests still pass.
 - Lint: no new issues. Never suppress a rule to get there.
 
-Report what you ran and the result, the renames you made, and any new file with why it earned its place.
+### 6. Reply briefly
+
+Lead with what changed: the concerns as you grouped them and any functions you pulled out or folded in, in a few lines. Then the renames you made, the proposals that need the user's approval, and what you ran to verify. Leave out any heading with nothing under it, and don't restate the rules you followed or use this skill's own vocabulary; say what you did in the terms of the user's code. A reorganisation of a small file deserves a reply of a few lines. Keeping it short does not mean dropping what matters: if you noticed a bug or hazard while reading, name it in one line and leave it unfixed. Keep those notes to the few that matter most; they support the reorganisation, not replace it.
 
 ## Guard rails
 

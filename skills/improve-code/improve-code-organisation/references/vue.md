@@ -4,7 +4,7 @@ Apply these on top of the general process in `SKILL.md` when the file is a Vue 3
 
 ## Scope
 
-The target is the `<script setup>` block. The template, props, emits, and runtime behaviour stay identical.
+The target is the `<script setup>` block. The template, props, emits, and runtime behaviour stay identical. The template is part of the component's interface for this skill: every name it uses keeps its name, so propose a clearer name for a template binding rather than renaming it.
 
 If the component is still Options API (has `export default { data() {...} }`), this skill does not apply. Say so, and suggest migrating it to `<script setup>` first.
 
@@ -40,7 +40,7 @@ function toggleRow(id: string) { /* ... */ }
 ## Pure core in a component
 
 - **Computeds stay pure.** A `computed` derives a value and nothing else: no mutation, no fetching, no emits. Move a side effect found in one into a `watch` or a handler.
-- **Pure helpers leave `setup`.** A function that takes plain values and returns a value, touching no ref, prop, or store, belongs at module scope in a plain `<script>` block, or in a `.ts` file beside the component if it is shared. There it is testable without mounting the component. Call it from the computed or handler that needs it.
+- **Pure helpers sit with their concern.** A function that takes plain values and returns a value, touching no ref, prop, or store, stays in `<script setup>` beside the concern that uses it. Moving it out (to a plain `<script>` block, or a `.ts` file beside the component) makes it testable without mounting, but it adds structure the user did not ask for: propose it, and do it only when the helper is shared or the user wants it tested.
 - **Watchers and handlers are the edges.** Keep them thin: read the reactive state, call the pure logic, write the result.
 
 ## Extracting a composable

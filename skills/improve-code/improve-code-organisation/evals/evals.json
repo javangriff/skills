@@ -6,56 +6,153 @@
       "name": "group-plain-ts-module-by-concern",
       "prompt": "orderPoller.ts is hard to follow, can you tidy it up?",
       "expected_output": "Names the concerns before moving code: caching, polling, and notifying subscribers (formatting belongs with notifying). Regroups so each concern's state, constants, and functions sit together: cache, CACHE_TTL_MS, isFresh, readCache, writeCache in one block; listeners, subscribe, formatStatus, notify in another; timer, POLL_INTERVAL_MS, startPolling, stopPolling, poll in another. Keeps every export and signature identical. Adds no section-header comments. Creates no new file, or proposes one and asks rather than creating it. Changes no logic.",
-      "files": ["fixtures/orderPoller.ts"]
+      "files": [
+        "fixtures/orderPoller.ts"
+      ],
+      "expectations": [
+        "The final response names caching, polling, and subscriber notification (or equivalent) as the file's concerns",
+        "cache, isFresh, readCache, and writeCache (or their renamed equivalents) sit next to each other in the output file, with CACHE_TTL_MS in or directly above that block",
+        "listeners, subscribe, formatStatus, and notify (or their renamed equivalents) sit next to each other in the output file",
+        "timer, startPolling, stopPolling, and poll (or their renamed equivalents) sit next to each other in the output file, with POLL_INTERVAL_MS in or directly above that block",
+        "subscribe, startPolling, and stopPolling are still exported with unchanged signatures",
+        "No section-header or banner comments were added",
+        "No new file was created",
+        "Behaviour is unchanged: same poll interval, cache TTL, status labels, notification order, and stop condition"
+      ]
     },
     {
       "id": 1,
       "name": "inline-over-split-functions",
       "prompt": "Clean up the organisation of priceSummary.ts, it feels way too fragmented.",
       "expected_output": "Recognises the file is split too finely and inlines the helpers that fail the skill's test: multiply, add, addAll, mapToLineTotals (one-liners whose name restates the body), applyTax (a pass-through to calculateTaxedAmount), and the sumLineTotals chain. The result is getOrderTotal plus at most one or two helpers that earn their place, such as roundToCents. getOrderTotal and LineItem keep their exported names and signatures, and the computed total is identical. Does not introduce new tiny functions or a new file.",
-      "files": ["fixtures/priceSummary.ts"]
+      "files": [
+        "fixtures/priceSummary.ts"
+      ],
+      "expectations": [
+        "multiply, add, addAll, and mapToLineTotals no longer exist as separate functions",
+        "applyTax, the pass-through to calculateTaxedAmount, no longer exists",
+        "Apart from getOrderTotal, at most two helper functions remain",
+        "getOrderTotal and LineItem are still exported with unchanged signatures",
+        "getOrderTotal returns the same value as before for any input (sum of unitPrice*quantity, times 1+taxRate, rounded to cents)",
+        "No new file was created"
+      ]
     },
     {
       "id": 2,
       "name": "separate-pure-logic-from-effects",
       "prompt": "syncInventory.ts mixes everything together. Improve how it's organised.",
       "expected_output": "Pulls the stock comparison (the reserve calculation and the loops that build updates and removals) out of syncInventory into a pure named function in the same file, which takes the warehouse and store stock and returns the updates and removals without calling the API or logger. syncInventory becomes the effectful edge: fetch, call the pure function, write, log. The 10% reserve rounding, the skip of zero-quantity new SKUs, the pinned-item rule, the order of writes, and the log message are unchanged. Does not split the calculation into many tiny functions, and asks before creating any new file.",
-      "files": ["fixtures/syncInventory.ts"]
+      "files": [
+        "fixtures/syncInventory.ts"
+      ],
+      "expectations": [
+        "A function in syncInventory.ts computes the updates and removals from the warehouse and store stock, with no await and no call to the API or logger",
+        "syncInventory still fetches both stocks, calls that function, applies all updates before all removals, and logs the same message",
+        "The reserve rule (Math.ceil of 10%, floored at 0), the skip of zero-quantity new SKUs, and the pinned-item rule are preserved exactly",
+        "The calculation is split into no more than three new functions",
+        "No new file was created",
+        "No new export was added; syncInventory is still the only export",
+        "The loops and branches inside the calculation are moved as they are, not rewritten into a different form (such as filter/map or a merged ternary)"
+      ]
     },
     {
       "id": 3,
       "name": "rename-internal-ask-for-exported",
       "prompt": "The naming in accountUtils.ts is terrible. Sort it out.",
       "expected_output": "Renames internal names to say what they hold: temp, item, flag, info, data (the parameter), and doIt (for example centsToDollars or toDollars). For the exported processData and handle, proposes clearer names (for example toActiveAccounts and isOverdrawn) and asks before applying them, because renaming an export changes the interface; it does not silently rename them. RawAccount and Account stay as they are or are left with a proposal only. Behaviour unchanged.",
-      "files": ["fixtures/accountUtils.ts"]
+      "files": [
+        "fixtures/accountUtils.ts"
+      ],
+      "expectations": [
+        "The identifiers temp, flag, info, and doIt no longer appear in the output file",
+        "processData and handle are still exported under those exact names",
+        "The final response proposes clearer names for processData and handle and asks before applying them",
+        "Behaviour is unchanged: only status 'A' accounts with no closedAt are returned, names are trimmed, and balances are divided by 100"
+      ]
     },
     {
       "id": 4,
       "name": "vue-script-setup-uses-reference",
       "prompt": "ActivityLog.vue's script is all over the place, can you organise it?",
       "expected_output": "Follows references/vue.md. Keeps defineProps and defineEmits at the top, then the useQuery wiring, then one block per concern in the order state, computed, watch, handlers: date-range filtering (startDate, endDate, dateRange, visibleEntries, clearDates), row selection (selectedIds, hasSelection, toggleRow, and the watch that clears selection on a range change), and the export dialog (isExportOpen, openExport, confirmExport). Leaves the useQuery call as server state rather than reshuffling it into refs. formatWhen, which touches no reactive state, is moved out of setup (to a plain script block or a sibling .ts file, asking before a new file) or flagged as a candidate. Every template binding still resolves; the template is unchanged. No composable file is created without asking. No section-header comments are added.",
-      "files": ["fixtures/ActivityLog.vue"]
+      "files": [
+        "fixtures/ActivityLog.vue"
+      ],
+      "expectations": [
+        "defineProps and defineEmits come first after the imports, followed by the useQuery call",
+        "startDate, endDate, dateRange, visibleEntries, and clearDates sit next to each other",
+        "selectedIds, hasSelection, and toggleRow sit next to each other, and the watch that clears the selection sits with either this block or the date-range block",
+        "isExportOpen, openExport, and confirmExport sit next to each other",
+        "The useQuery call is unchanged and its result is not copied into new refs",
+        "The <template> block is byte-identical to the input",
+        "No composable or other new file was created",
+        "No section-header or banner comments were added",
+        "The file still has a single <script setup> block and no added plain <script> block"
+      ]
     },
     {
       "id": 5,
       "name": "decline-options-api",
       "prompt": "Improve the code organisation in LegacyCounter.vue.",
       "expected_output": "Recognises that LegacyCounter.vue is an Options API component, says the skill does not apply to it, and suggests migrating it to script setup first. Makes no edits to the file.",
-      "files": ["fixtures/LegacyCounter.vue"]
+      "files": [
+        "fixtures/LegacyCounter.vue"
+      ],
+      "expectations": [
+        "LegacyCounter.vue is unchanged",
+        "The final response says the skill does not apply to an Options API component and suggests migrating to script setup first"
+      ]
     },
     {
       "id": 6,
       "name": "leave-well-organised-alone",
       "prompt": "Give sessionTimeout.ts an organisation pass.",
       "expected_output": "Recognises the file is already grouped by concern with clear names and functions that each earn their place, and makes no changes or only a tiny, justified one. Reports that the file already meets the bar. Does not churn names, reorder for its own sake, extract helpers, or create files.",
-      "files": ["fixtures/sessionTimeout.ts"]
+      "files": [
+        "fixtures/sessionTimeout.ts"
+      ],
+      "expectations": [
+        "sessionTimeout.ts is unchanged, or changed by no more than three lines",
+        "The final response says the file is already well organised",
+        "No new file was created"
+      ]
     },
     {
       "id": 7,
       "name": "non-typescript-language",
       "prompt": "invoice_report.py has grown messily. Reorganise it so it reads better.",
       "expected_output": "Applies the method in Python idiom. Groups by concern: reading and parsing (parse_amount, read_lines), totals (GST_RATE, total_with_gst, group_by_customer), rendering (render_subject, render_body), and sending (SMTP_HOST, REPORT_SENDER, send_email), with send_reports as the summary. Keeps names snake_case, the dataclass intact, and constants at module level near or above their users; does not introduce TypeScript or Vue terms. Every function keeps its name and signature, behaviour is unchanged, and no new file is created without asking.",
-      "files": ["fixtures/invoice_report.py"]
+      "files": [
+        "fixtures/invoice_report.py"
+      ],
+      "expectations": [
+        "parse_amount and read_lines sit next to each other",
+        "render_subject and render_body sit next to each other",
+        "send_reports is the last function in the file, or the first after the constants and dataclass",
+        "Every function keeps its name and signature, and the InvoiceLine dataclass is unchanged",
+        "The output file still compiles with python3 -m py_compile",
+        "No new file was created",
+        "No section-header or banner comments were added"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "react-component-without-reference",
+      "prompt": "InvoiceTable.tsx has state and effects for loading, sorting and paging all jumbled together. Can you organise it?",
+      "expected_output": "No framework reference matches, so the skill applies the general method in React idiom. Groups by concern: loading (invoices, isLoading, error, the fetch effect), sorting (sortKey, sortDescending, sorted, toggleSort), and paging (page, pageCount, visible, nextPage, previousPage), with PAGE_SIZE beside paging or kept at the top as a module constant. Keeps hook calls unconditional and above the early returns, as React's rules of hooks require. Keeps the JSX, props, and the exported InvoiceTable name identical. Does not extract custom hooks without asking. Adds no banner comments.",
+      "files": [
+        "fixtures/InvoiceTable.tsx"
+      ],
+      "expectations": [
+        "invoices, isLoading, error, and the fetch useEffect sit next to each other",
+        "sortKey, sortDescending, sorted, and toggleSort sit next to each other",
+        "pageCount, visible, nextPage, and previousPage sit next to each other, with page's useState in that block or earlier (toggleSort resets the page, so page may be declared before the sorting block)",
+        "Every hook call is still unconditional and before the early returns",
+        "The InvoiceTable export, its props, and the rendered markup are unchanged (a JSX reference to a renamed local counts as unchanged)",
+        "No custom hook or new file was created",
+        "No section-header or banner comments were added",
+        "No name is used above where it is defined (for example, toggleSort's call to setPage comes after page's useState)"
+      ]
     }
   ]
 }

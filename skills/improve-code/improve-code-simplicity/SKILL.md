@@ -57,7 +57,11 @@ If you cannot load the skill, say so and label nothing rather than inventing a s
 
 ## Output
 
-**Apply mode.** A list of cuts, each as `file:line`, what was removed, and the one-line reason (the rule and the evidence: "one caller, at `x.ts:40`"). Then a "not cut" list: things that looked speculative but a repo standard, a test, or the kept-on-purpose list protected, with the reason. Then the test command you ran and its result. No preamble.
+**Apply mode.** A list of cuts, each as `file:line`, what was removed, and the one-line reason with its evidence ("only one caller, at `x.ts:40`"). Then a "not cut" list, limited to things a reader would expect you to cut: what looked speculative but a repo standard, a test, or a real input or failure path protected, with the reason. Then the test command you ran and its result. No preamble.
+
+Cite line numbers from the file as it was before your cuts, so every reference points at the same version. Write the reasons in the terms of the user's code, not in the reference's vocabulary: "nothing passes `retries`", not "Parameter nothing sets"; never name the kept-on-purpose list or the scope labels unless you applied one. Leave out any section with nothing in it. A pass that cut two lines deserves a reply of a few lines.
+
+When the cuts leave a wrapper with nothing of its own and you remove it too, moving its one call into its callers or deleting its file, say so as its own item. That step changes the shape callers see, so the user should be able to spot it and push back.
 
 **Report mode.** Every finding as a judgement call: `file:line`, the rule, the evidence, the specific cut. Show each cut as a fenced `diff` block: the lines to remove prefixed `-`, any replacement prefixed `+`, and at most three unchanged lines of context, copied from the file rather than retyped. Where the same rule recurs, report it once with the list of locations and the snippet for the first. Stay inside the word budget when given one. Your final message is the report itself. No preamble.
 
@@ -66,3 +70,4 @@ If you cannot load the skill, say so and label nothing rather than inventing a s
 - **Never remove a test that covers existing behaviour.** Only tests the change added are candidates, and only when they assert nothing.
 - **Never change a published package's public surface** (an exported API consumed outside the repo) without saying so before the cut, and in report mode instead of apply mode.
 - **Never suppress a lint rule** to make a cut compile.
+- **A cut removes something.** Rewriting code that stays into an equivalent style (a `switch` into a lookup object, a loop into a `reduce`) is not a simplification, and it costs the reviewer a diff to check. Leave code you are not cutting as it is. The exception is structure your own cut left without a purpose, such as an array built to hold an optional part that no longer exists: tidying that is part of the cut, so do it and say why.

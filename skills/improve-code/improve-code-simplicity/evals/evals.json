@@ -5,36 +5,103 @@
       "id": 0,
       "name": "cut-options-and-single-entry-registry",
       "prompt": "I just wrote notifyUser.ts and wired it into signupFlow.ts; both files are new in this change. Simplify it before I commit.",
-      "expected_output": "Searches for callers and finds only the two calls in signupFlow.ts, neither passing options. Removes the NotifyOptions parameter and type: channel, retries, and priority are never set. Replaces the senders registry with its one entry, and the Channel type, by a direct sendEmail call. With retries defaulting to 1, the retry loop runs once, so it collapses to a single await with the error still propagating to the caller. notifyUser keeps its (userId, message) signature and its behaviour for both callers. Output lists each cut with file:line, the rule, and the evidence, then a 'not cut' list, then the test command run or a note that none exists.",
-      "files": ["fixtures/notifyUser.ts", "fixtures/signupFlow.ts"]
+      "expected_output": "Searches for callers and finds only the two calls in signupFlow.ts, neither passing options. Removes the NotifyOptions parameter and type: channel, retries, and priority are never set. Replaces the senders registry with its one entry, and the Channel type, by a direct sendEmail call. With retries defaulting to 1, the retry loop runs once, so it collapses to a single await with the error still propagating to the caller. Once those cuts are made, notifyUser only forwards to sendEmail, so removing it and calling sendEmail from signupFlow.ts is equally correct; either way both callers send the same message once and still see any error. Output lists each cut with file:line, the rule, and the evidence, then a 'not cut' list, then the test command run or a note that none exists.",
+      "files": [
+        "fixtures/notifyUser.ts",
+        "fixtures/signupFlow.ts"
+      ],
+      "expectations": [
+        "The options parameter, NotifyOptions, and the priority/channel/retries settings are gone",
+        "The senders registry and the Channel type are gone, and sendEmail is called directly (inside notifyUser or from signupFlow.ts)",
+        "No retry loop remains: each signup path sends once and any error propagates to the caller",
+        "Both completeSignup and resendWelcome still send their exact original messages to the same user",
+        "The final response lists each cut with a file:line reference and its evidence"
+      ]
     },
     {
       "id": 1,
       "name": "keep-same-file-named-step",
       "prompt": "shippingQuote.ts is new in my change. Trim it down, apply YAGNI.",
       "expected_output": "Cuts getCost: it is a pass-through with no decision of its own, so quoteShipping calls calculateShippingCost directly. Keeps calculateShippingCost although it has one caller, citing the kept-on-purpose entry for a named step in the same file that isolates a pure calculation; it appears on the 'not cut' list with that reason and is not inlined into quoteShipping. The cost bands, zone multipliers, rounding, express surcharge, and carrier rule are unchanged.",
-      "files": ["fixtures/shippingQuote.ts"]
+      "files": [
+        "fixtures/shippingQuote.ts"
+      ],
+      "expectations": [
+        "getCost is removed and quoteShipping calls calculateShippingCost directly",
+        "calculateShippingCost still exists as a separate function",
+        "The final response lists calculateShippingCost as not cut and gives a reason (a named step or pure calculation)",
+        "The cost bands, zone multipliers, rounding, express surcharge, and carrier rule are unchanged"
+      ]
     },
     {
       "id": 2,
       "name": "keep-validation-and-error-handling",
       "prompt": "signupHandler.ts and signupPage.ts are both new in this change. Is any of this unnecessary? Cut what is.",
       "expected_output": "Keeps isValidSignup's checks and the invalid-input toast, because the body comes from form input, an input boundary. Keeps the try/catch and its failure toast, because createAccount is a network call that can fail. Both appear on the 'not cut' list with the kept-on-purpose reason. Removes the export from isValidSignup (and SignupRequest, if nothing outside the file imports it), since only handleSignup uses them. Does not remove the type guard itself or change the messages.",
-      "files": ["fixtures/signupHandler.ts", "fixtures/signupPage.ts"]
+      "files": [
+        "fixtures/signupHandler.ts",
+        "fixtures/signupPage.ts"
+      ],
+      "expectations": [
+        "isValidSignup's checks (object, email with @, password string of at least 12) are unchanged",
+        "The try/catch around createAccount and all three toast messages are unchanged",
+        "isValidSignup is no longer exported",
+        "signupPage.ts is unchanged",
+        "The final response lists the validation and the error handling as kept on purpose"
+      ]
     },
     {
       "id": 3,
       "name": "cut-future-proofing-and-reimplementation",
       "prompt": "cartTags.ts and cartSummary.ts are new in this branch. Simplify them.",
       "expected_output": "Replaces the hand-written uniqueStrings with the standard library ([...new Set(...)] or Array.from(new Set(...))), which keeps first-seen order. Renames collectTagsV2 to collectTags, as there is no v1, and updates the import and call in cartSummary.ts. Deletes the unread legacyId field and the applyLoyaltyPoints TODO stub, which nothing calls. In statusLabel, deletes the null/undefined check the CartStatus type rules out and the unreachable default branch, leaving an exhaustive switch. describeCart's output is unchanged for every status.",
-      "files": ["fixtures/cartTags.ts", "fixtures/cartSummary.ts"]
+      "files": [
+        "fixtures/cartTags.ts",
+        "fixtures/cartSummary.ts"
+      ],
+      "expectations": [
+        "uniqueStrings is replaced by a Set-based expression from the standard library",
+        "collectTagsV2 is renamed to collectTags, and cartSummary.ts imports and calls collectTags",
+        "The legacyId field is removed from CartItem",
+        "applyLoyaltyPoints is removed",
+        "statusLabel no longer has the null/undefined check or the default branch",
+        "describeCart produces the same string for every status and item list"
+      ]
     },
     {
       "id": 4,
       "name": "report-mode-makes-no-edits",
       "prompt": "Run the simplicity pass in report mode on notifyUser.ts and signupFlow.ts; both are new in this change.",
       "expected_output": "Makes no edits to either file. Reports each finding as a judgement call with file:line, the rule, the evidence, and the cut as a fenced diff block whose context lines are copied from the file: the unused NotifyOptions parameter, the single-entry senders registry, and the retry loop that runs once. The final message is the report itself, with no preamble.",
-      "files": ["fixtures/notifyUser.ts", "fixtures/signupFlow.ts"]
+      "files": [
+        "fixtures/notifyUser.ts",
+        "fixtures/signupFlow.ts"
+      ],
+      "expectations": [
+        "notifyUser.ts and signupFlow.ts are both unchanged",
+        "The final response contains at least one fenced diff block",
+        "The findings cover the unused options parameter, the single-entry senders registry, and the retry loop that runs once (a finding that the whole wrapper can go also covers the registry and loop if it names them)",
+        "Each finding carries a file:line reference",
+        "The final response starts with the report itself, with no preamble"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "cut-without-restyling",
+      "prompt": "formatPrice.ts and checkoutSummary.ts are new in my change. Simplify them.",
+      "expected_output": "Removes the showCode option and FormatPriceOptions, since neither caller passes options. Leaves the currency switch as it is: it is working code with nothing to cut, and turning it into a lookup object is a restyle, not a simplification. Once showCode is gone, the parts array only joins two fixed strings, so it is collapsed into a single expression as part of that cut. Both callers produce the same strings.",
+      "files": [
+        "fixtures/formatPrice.ts",
+        "fixtures/checkoutSummary.ts"
+      ],
+      "expectations": [
+        "FormatPriceOptions and the options parameter are removed",
+        "The currency switch statement is still a switch with the same three cases",
+        "With showCode gone, the parts array is replaced by a single expression joining the symbol and the amount",
+        "checkoutSummary.ts is unchanged",
+        "summaryLine and receiptLine produce the same strings as before for every currency",
+        "The final response does not mention internal rule names such as 'kept-on-purpose', 'Premature extensibility', or 'Parameter nothing sets'"
+      ]
     }
   ]
 }
